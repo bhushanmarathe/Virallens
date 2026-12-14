@@ -1,8 +1,12 @@
-# ViralLens — Chat With Your Documents
+# ViralLens --- Chat With Your Documents
 
-ViralLens is an AI-powered document question-answering application that allows users to upload PDF documents and ask questions about their contents using natural language.
+ViralLens is an AI-powered document question-answering application that
+allows users to upload PDF documents and ask questions about their
+contents using natural language.
 
-It uses Retrieval-Augmented Generation (RAG) to retrieve relevant document passages before generating answers. Responses include source references so users can trace answers back to their uploaded documents.
+It uses Retrieval-Augmented Generation (RAG) to retrieve relevant
+document passages before generating answers. Responses include source
+references so users can trace answers back to their uploaded documents.
 
 ## Features
 
@@ -15,28 +19,31 @@ It uses Retrieval-Augmented Generation (RAG) to retrieve relevant document passa
 - Semantic search using PostgreSQL and pgvector.
 - AI-generated answers using the Groq API.
 - Source references with document names, page numbers, and excerpts.
-- Conversation history and the ability to continue previous conversations.
+- Conversation history and the ability to continue previous
+  conversations.
 - Document listing, downloading, and deletion.
 - User-scoped document retrieval.
 
 ## Technology Stack
 
-| Layer           | Technology                       |
-| --------------- | -------------------------------- |
-| Frontend        | Next.js, React, TypeScript       |
-| Styling         | Tailwind CSS                     |
-| Backend         | Node.js, Express, TypeScript     |
-| Database        | PostgreSQL                       |
-| Vector search   | pgvector                         |
-| ORM             | Prisma                           |
-| PDF processing  | pdf-parse                        |
-| File uploads    | Multer                           |
-| Embeddings      | Hugging Face Transformers.js     |
-| Embedding model | Xenova/all-MiniLM-L6-v2          |
-| LLM provider    | Groq                             |
-| LLM model       | openai/gpt-oss-20b               |
-| Authentication  | JWT, HTTP-only cookies, bcryptjs |
-| Development     | concurrently, tsx                |
+Layer Technology
+
+---
+
+Frontend Next.js, React, TypeScript
+Styling Tailwind CSS
+Backend Node.js, Express, TypeScript
+Database PostgreSQL
+Vector search pgvector
+ORM Prisma
+PDF processing pdf-parse
+File uploads Multer
+Embeddings Hugging Face Transformers.js
+Embedding model Xenova/all-MiniLM-L6-v2
+LLM provider Groq
+LLM model openai/gpt-oss-20b
+Authentication JWT, HTTP-only cookies, bcryptjs
+Development concurrently, tsx
 
 ## Architecture
 
@@ -71,11 +78,13 @@ ViralLens follows a Retrieval-Augmented Generation pipeline.
 - An authenticated user uploads a PDF.
 - Multer validates the file type and size.
 - The PDF is stored in the server's local uploads directory.
-- Document metadata and extracted text chunks are stored in PostgreSQL.
+- Document metadata and extracted text chunks are stored in
+  PostgreSQL.
 
 ### 2. Text Extraction
 
-The `pdf-parse` library extracts text and page information from the uploaded PDF.
+The `pdf-parse` library extracts text and page information from the
+uploaded PDF.
 
 ### 3. Text Chunking
 
@@ -90,7 +99,8 @@ Current configuration:
 
 ### 4. Embedding Generation
 
-The application uses the local model `Xenova/all-MiniLM-L6-v2` through Hugging Face Transformers.js.
+The application uses the local model `Xenova/all-MiniLM-L6-v2` through
+Hugging Face Transformers.js.
 
 Each chunk is converted into a normalized 384-dimensional embedding.
 
@@ -106,22 +116,28 @@ The pgvector extension enables vector similarity searches.
 
 When a user asks a question:
 
-1. The question is converted into an embedding.
-2. PostgreSQL compares the question embedding with stored document embeddings.
-3. Relevant chunks are retrieved using vector distance.
-4. Retrieval is restricted to the authenticated user's documents and READY document versions.
+1.  The question is converted into an embedding.
+2.  PostgreSQL compares the question embedding with stored document
+    embeddings.
+3.  Relevant chunks are retrieved using vector distance.
+4.  Retrieval is restricted to the authenticated user's documents and
+    READY document versions.
 
 ### 7. Answer Generation
 
-The retrieved passages are passed to the Groq API using the `openai/gpt-oss-20b` model.
+The retrieved passages are passed to the Groq API using the
+`openai/gpt-oss-20b` model.
 
-The model is instructed to answer using the supplied document context and avoid inventing unsupported information.
+The model is instructed to answer using the supplied document context
+and avoid inventing unsupported information.
 
 ### 8. Source Attribution
 
-The generated answer and its source references are stored in the database.
+The generated answer and its source references are stored in the
+database.
 
-Source information includes the document, page number, and relevant text excerpt.
+Source information includes the document, page number, and relevant text
+excerpt.
 
 ## Database Design
 
@@ -132,10 +148,12 @@ Main models:
 - **User:** Stores user account information.
 - **Document:** Stores uploaded document metadata.
 - **DocumentVersion:** Tracks document versions and processing status.
-- **DocumentChunk:** Stores extracted text chunks and vector embeddings.
+- **DocumentChunk:** Stores extracted text chunks and vector
+  embeddings.
 - **Conversation:** Stores user conversations.
 - **Message:** Stores user questions and AI responses.
-- **MessageSource:** Associates AI responses with retrieved document chunks.
+- **MessageSource:** Associates AI responses with retrieved document
+  chunks.
 
 Document processing statuses:
 
@@ -144,7 +162,9 @@ Document processing statuses:
 - `SUPERSEDED`
 - `FAILED`
 
-The schema supports document version tracking, although automatic replacement of an existing document with a newer version is not implemented in the current MVP.
+The schema supports document version tracking, although automatic
+replacement of an existing document with a newer version is not
+implemented in the current MVP.
 
 ## Project Structure
 
@@ -197,13 +217,14 @@ Docker Desktop must be running when you start the application.
 ### 1. Clone the repository
 
 ```bash
-git clone <your-repository-url>
+git clone https://github.com/bhushanmarathe/Virallens
 cd virallens
 ```
 
 ### 2. Install dependencies
 
-Install the root, backend, and frontend dependencies from the project root:
+Install the root, backend, and frontend dependencies from the project
+root:
 
 ```bash
 npm install
@@ -241,7 +262,8 @@ Copy-Item client/.env.example client/.env.local
 cp client/.env.example client/.env.local
 ```
 
-Update `server/.env` with your local database credentials and Groq API key:
+Update `server/.env` with your local database credentials and Groq API
+key:
 
 ```env
 DATABASE_URL="postgresql://USER:PASSWORD@localhost:5433/virallens?schema=public"
@@ -279,7 +301,8 @@ Apply the existing database migrations:
 npm exec --prefix server -- prisma migrate deploy
 ```
 
-These commands prepare the Prisma client and create the required database tables and extensions defined by the migrations.
+These commands prepare the Prisma client and create the required
+database tables and extensions defined by the migrations.
 
 ### 5. Start the application
 
@@ -291,11 +314,13 @@ npm run dev
 
 This single command starts all three services:
 
-1. **PostgreSQL:** Starts the database with pgvector using Docker Compose.
-2. **Express backend:** Starts the API server on port `5000`.
-3. **Next.js frontend:** Starts the frontend on port `3000`.
+1.  **PostgreSQL:** Starts the database with pgvector using Docker
+    Compose.
+2.  **Express backend:** Starts the API server on port `5000`.
+3.  **Next.js frontend:** Starts the frontend on port `3000`.
 
-You do not need to start PostgreSQL, the backend, and frontend separately.
+You do not need to start PostgreSQL, the backend, and frontend
+separately.
 
 ### 6. Access the application
 
@@ -305,24 +330,147 @@ Once all services have started:
 - Backend: http://localhost:5000
 - API health check: http://localhost:5000/api/health
 
-Register an account, log in, upload a PDF, and start asking questions about its contents.
+Register an account, log in, upload a PDF, and start asking questions
+about its contents.
+
+## Live Deployment
+
+ViralLens is deployed with the frontend and backend hosted separately.
+
+---
+
+Component Platform URL
+
+---
+
+Frontend Vercel https://client-amber-phi-79.vercel.app
+
+Backend API Render https://virallens-x1bf.onrender.com
+
+API health check Render https://virallens-x1bf.onrender.com/api/health
+
+PostgreSQL database Render PostgreSQL Private database connection
+
+---
+
+### Deployment Configuration
+
+#### Frontend --- Vercel
+
+- GitHub repository: `bhushanmarathe/Virallens`
+- Root directory: `client`
+- Framework: Next.js
+- Environment variable:
+
+```env
+NEXT_PUBLIC_API_URL=https://virallens-x1bf.onrender.com/api
+```
+
+#### Backend --- Render
+
+- Service: `virallens-api`
+- GitHub repository: `bhushanmarathe/Virallens`
+- Root directory: `server`
+- Build command:
+
+```bash
+npm ci --include=dev && npx prisma generate && npm run build
+```
+
+- Start command:
+
+```bash
+npx prisma migrate deploy && npm start
+```
+
+- Production environment variables:
+
+```env
+DATABASE_URL=<Render PostgreSQL connection URL>
+GROQ_API_KEY=<Groq API key>
+JWT_SECRET=<strong random secret>
+JWT_EXPIRES_IN=7d
+CLIENT_URL=https://client-amber-phi-79.vercel.app
+NODE_ENV=production
+```
+
+Do not commit real credentials or publish database connection strings.
+
+#### Database and Vector Configuration
+
+The production database is Render PostgreSQL with the pgvector extension
+enabled. The embedding model `Xenova/all-MiniLM-L6-v2` generates
+384-dimensional vectors, so the `DocumentChunk.embedding` column is
+configured as `vector(384)`.
+
+#### Production Authentication
+
+The frontend and backend use different hostnames. In production, the
+authentication cookie is configured with:
+
+- `httpOnly: true`
+- `secure: true`
+- `sameSite: "none"`
+- `path: "/"`
+
+The backend CORS configuration allows the deployed frontend origin and
+credentials. The frontend sends requests with `credentials: "include"`.
+
+### Deployment Workflow
+
+The Render and Vercel projects are connected to the GitHub repository's
+`main` branch. When automatic deployments are enabled, pushing a commit
+to `main` triggers a deployment for the service whose configured source
+files changed:
+
+- Backend changes are built and deployed by Render.
+- Frontend changes are built and deployed by Vercel.
+
+Check the deployment's Events/Deployments page and logs on the relevant
+platform to confirm that it completed successfully.
+
+### Production Storage Consideration
+
+Uploaded PDFs are currently stored in the backend's local
+`server/uploads` directory. Render's local filesystem may be ephemeral
+across restarts and deployments unless persistent storage is configured.
+For durable production document storage, configure a Render persistent
+disk (and update the upload path accordingly) or use object storage such
+as an S3-compatible service. PostgreSQL stores document metadata,
+extracted chunks, and embeddings; it does not make the local PDF files
+persistent.
 
 ## API Overview
 
 The backend exposes the following API groups:
 
-| Method | Endpoint                      | Purpose                       |
-| ------ | ----------------------------- | ----------------------------- |
-| GET    | `/api/health`                 | Check API availability        |
-| POST   | `/api/auth/...`               | Authentication operations     |
-| POST   | `/api/documents`              | Upload a PDF                  |
-| GET    | `/api/documents`              | List user documents           |
-| GET    | `/api/documents/:id`          | Retrieve document details     |
-| GET    | `/api/documents/:id/download` | Download a document           |
-| DELETE | `/api/documents/:id`          | Delete a document             |
-| POST   | `/api/conversations/messages` | Send a chat message           |
-| GET    | `/api/conversations`          | List conversations            |
-| GET    | `/api/conversations/:id`      | Retrieve conversation history |
+---
+
+Method Endpoint Purpose
+
+---
+
+GET `/api/health` Check API availability
+
+POST `/api/auth/...` Authentication operations
+
+POST `/api/documents` Upload a PDF
+
+GET `/api/documents` List user documents
+
+GET `/api/documents/:id` Retrieve document details
+
+GET `/api/documents/:id/download` Download a document
+
+DELETE `/api/documents/:id` Delete a document
+
+POST `/api/conversations/messages` Send a chat message
+
+GET `/api/conversations` List conversations
+
+GET `/api/conversations/:id` Retrieve conversation history
+
+---
 
 All document and conversation endpoints require authentication.
 
@@ -334,12 +482,16 @@ The application includes the following security measures:
 - JWT authentication uses HTTP-only cookies.
 - CORS is configured to allow the frontend origin with credentials.
 - Helmet adds HTTP security headers.
-- Document and conversation retrieval is scoped to the authenticated user.
+- Document and conversation retrieval is scoped to the authenticated
+  user.
 - Uploaded files are restricted to PDFs.
 - Upload size is limited to 10 MB.
 - Environment files are excluded from Git.
 
-Uploaded PDFs are stored locally on the backend server. Document metadata, extracted text chunks, and embeddings are stored in PostgreSQL. Retrieved document context is sent to Groq to generate answers.
+Uploaded PDFs are stored locally on the backend server. Document
+metadata, extracted text chunks, and embeddings are stored in
+PostgreSQL. Retrieved document context is sent to Groq to generate
+answers.
 
 ## Design Decisions and Trade-offs
 
@@ -347,33 +499,43 @@ Uploaded PDFs are stored locally on the backend server. Document metadata, extra
 
 **Decision:** Generate embeddings locally using Transformers.js.
 
-**Reason:** This avoids sending document text to an external embedding provider and avoids per-request embedding API costs.
+**Reason:** This avoids sending document text to an external embedding
+provider and avoids per-request embedding API costs.
 
-**Trade-off:** The model must be downloaded and loaded by the backend. Initial model loading can increase startup time and local resource usage.
+**Trade-off:** The model must be downloaded and loaded by the backend.
+Initial model loading can increase startup time and local resource
+usage.
 
 ### PostgreSQL with pgvector
 
-**Decision:** Use PostgreSQL with pgvector instead of introducing a separate vector database.
+**Decision:** Use PostgreSQL with pgvector instead of introducing a
+separate vector database.
 
-**Reason:** Document metadata, conversations, and vector embeddings can be managed within one database system.
+**Reason:** Document metadata, conversations, and vector embeddings can
+be managed within one database system.
 
-**Trade-off:** Vector search performance may require further tuning as the document collection grows.
+**Trade-off:** Vector search performance may require further tuning as
+the document collection grows.
 
 ### Chunk-based Retrieval
 
 **Decision:** Split extracted PDF text into overlapping chunks.
 
-**Reason:** Smaller passages make semantic retrieval more focused and preserve context across chunk boundaries.
+**Reason:** Smaller passages make semantic retrieval more focused and
+preserve context across chunk boundaries.
 
-**Trade-off:** Character-based token estimation is approximate and may not always align with actual model tokenization.
+**Trade-off:** Character-based token estimation is approximate and may
+not always align with actual model tokenization.
 
 ### Groq for Answer Generation
 
 **Decision:** Use Groq with `openai/gpt-oss-20b`.
 
-**Reason:** It provides an external LLM for answer generation while embeddings remain local.
+**Reason:** It provides an external LLM for answer generation while
+embeddings remain local.
 
-**Trade-off:** Answer generation depends on API availability, network connectivity, rate limits, and the provider's data-handling policies.
+**Trade-off:** Answer generation depends on API availability, network
+connectivity, rate limits, and the provider's data-handling policies.
 
 ### Local File Storage
 
@@ -381,7 +543,8 @@ Uploaded PDFs are stored locally on the backend server. Document metadata, extra
 
 **Reason:** Simple to implement and suitable for an initial MVP.
 
-**Trade-off:** Local storage is not suitable for horizontally scaled deployments without shared or object storage.
+**Trade-off:** Local storage is not suitable for horizontally scaled
+deployments without shared or object storage.
 
 ## Limitations and Future Improvements
 
@@ -398,24 +561,38 @@ Potential improvements include:
 - Automated evaluation of answer quality and retrieval accuracy.
 - More comprehensive automated tests.
 - Improved error handling and observability.
-- Deployment with production-grade infrastructure.
+- Production-grade persistent object storage, monitoring, and
+  operational hardening.
 
 ## Biggest Product Risks
 
-1. **Incorrect answers:** The model may generate inaccurate responses even when relevant passages are retrieved. Source references help users verify answers, but do not guarantee correctness.
-2. **Incomplete PDF extraction:** Complex tables, scanned pages, and unusual layouts may not be extracted correctly.
-3. **Data deletion:** Database records are deleted and associated local files are removed on a best-effort basis. File deletion failures are logged and require operational follow-up.
-4. **Document versioning:** The current upload workflow does not automatically replace an older document version.
-5. **Scalability:** Local embedding generation and filesystem-based document storage may become bottlenecks as usage grows.
-6. **External LLM dependency:** Groq availability and response quality affect the chat experience.
+1.  **Incorrect answers:** The model may generate inaccurate responses
+    even when relevant passages are retrieved. Source references help
+    users verify answers, but do not guarantee correctness.
+2.  **Incomplete PDF extraction:** Complex tables, scanned pages, and
+    unusual layouts may not be extracted correctly.
+3.  **Data deletion:** Database records are deleted and associated local
+    files are removed on a best-effort basis. File deletion failures are
+    logged and require operational follow-up.
+4.  **Document versioning:** The current upload workflow does not
+    automatically replace an older document version.
+5.  **Scalability:** Local embedding generation and filesystem-based
+    document storage may become bottlenecks as usage grows.
+6.  **External LLM dependency:** Groq availability and response quality
+    affect the chat experience.
 
 ## AI-Assisted Development
 
-AI coding tools were used as development assistants during implementation.
+AI coding tools were used as development assistants during
+implementation.
 
-The application architecture, backend services, frontend components, database schema, and RAG pipeline were implemented as part of this project.
+The application architecture, backend services, frontend components,
+database schema, and RAG pipeline were implemented as part of this
+project.
 
-See [AI_USAGE.md](AI_USAGE.md) for the prompts used, development workflow, and an example of an AI-generated mistake that was identified and corrected.
+See [AI_USAGE.md](AI_USAGE.md) for the prompts used, development
+workflow, and an example of an AI-generated mistake that was identified
+and corrected.
 
 ## License
 

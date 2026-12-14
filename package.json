@@ -3,7 +3,8 @@
   "version": "1.0.0",
   "main": "index.js",
   "scripts": {
-    "dev": "docker compose up -d && concurrently \"npm run dev --prefix server\" \"npm run dev --prefix client\"",
+    "dev": "docker compose up --build",
+    "dev:local": "docker compose up -d postgres && concurrently \"npm run dev --prefix server\" \"npm run dev --prefix client\"",
     "dev:client": "npm run dev --prefix client",
     "dev:server": "npm run dev --prefix server"
   },
