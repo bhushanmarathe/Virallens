@@ -1,0 +1,12 @@
+node_modules/
+.next/
+dist/
+.env
+.env.*
+!.env.example
+uploads/
+server/uploads/
+server/downloaded-document.pdf
+coverage/
+*.log
+.DS_Store
