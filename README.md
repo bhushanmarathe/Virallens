@@ -41,25 +41,25 @@ It uses Retrieval-Augmented Generation (RAG) to retrieve relevant document passa
 ## Architecture
 
 ```text
-                 User
-                  |
-                  v
-          Next.js Frontend
-                  |
-                  v
-           Express API
-                  |
-        +---------+---------+
-        |         |         |
-        v         v         v
-   Authentication Documents Conversations
-        |         |         |
-        +---------+---------+
-                  |
-                  v
-             PostgreSQL
-                  |
-             pgvector
+                    User
+                     |
+                     v
+              Next.js Frontend
+                     |
+                     v
+                Express API
+                     |
+          +----------+----------+
+          |          |          |
+          v          v          v
+    Authentication Documents Conversations
+          |          |          |
+          +----------+----------+
+                     |
+                     v
+                 PostgreSQL
+                     |
+                   pgvector
 ```
 
 ## How RAG Works
@@ -71,7 +71,7 @@ ViralLens follows a Retrieval-Augmented Generation pipeline.
 - An authenticated user uploads a PDF.
 - Multer validates the file type and size.
 - The PDF is stored in the server's local uploads directory.
-- Document metadata and extracted content are stored in PostgreSQL.
+- Document metadata and extracted text chunks are stored in PostgreSQL.
 
 ### 2. Text Extraction
 
@@ -177,6 +177,7 @@ virallens/
 │
 ├── docker-compose.yml
 ├── package.json
+├── AI_USAGE.md
 └── README.md
 ```
 
@@ -189,6 +190,8 @@ Install the following before running the application:
 - A Groq API key.
 - Git.
 
+Docker Desktop must be running when you start the application.
+
 ## Getting Started
 
 ### 1. Clone the repository
@@ -200,30 +203,25 @@ cd virallens
 
 ### 2. Install dependencies
 
-Install the root, backend, and frontend dependencies:
+Install the root, backend, and frontend dependencies from the project root:
 
 ```bash
 npm install
-cd server
-npm install
-cd ../client
-npm install
-cd ..
+npm install --prefix server
+npm install --prefix client
 ```
 
-### 3. Start PostgreSQL
-
-The project uses the pgvector PostgreSQL Docker image.
-
-```bash
-docker compose up -d
-```
-
-PostgreSQL is exposed on port `5433` on the host and uses port `5432` inside the container.
-
-### 4. Configure environment variables
+### 3. Configure environment variables
 
 Create the backend environment file:
+
+**Windows PowerShell:**
+
+```powershell
+Copy-Item server/.env.example server/.env
+```
+
+**macOS/Linux:**
 
 ```bash
 cp server/.env.example server/.env
@@ -231,18 +229,19 @@ cp server/.env.example server/.env
 
 Create the frontend environment file:
 
+**Windows PowerShell:**
+
+```powershell
+Copy-Item client/.env.example client/.env.local
+```
+
+**macOS/Linux:**
+
 ```bash
 cp client/.env.example client/.env.local
 ```
 
-On Windows PowerShell, use:
-
-```powershell
-Copy-Item server/.env.example server/.env
-Copy-Item client/.env.example client/.env.local
-```
-
-Update `server/.env`:
+Update `server/.env` with your local database credentials and Groq API key:
 
 ```env
 DATABASE_URL="postgresql://USER:PASSWORD@localhost:5433/virallens?schema=public"
@@ -262,34 +261,51 @@ Update `client/.env.local`:
 NEXT_PUBLIC_API_URL=http://localhost:5000/api
 ```
 
-Never commit actual environment files or API keys.
+Never commit actual environment files or API keys to Git.
 
-### 5. Generate the Prisma client and apply migrations
+### 4. Initialize the database
 
-From the project root:
+Make sure Docker Desktop is running.
+
+From the project root, generate the Prisma client:
 
 ```bash
-npm run prisma:generate --prefix server
-npm run prisma:migrate --prefix server
+npm exec --prefix server -- prisma generate
 ```
 
-Follow the Prisma migration prompt if one appears.
+Apply the existing database migrations:
 
-### 6. Start the application
+```bash
+npm exec --prefix server -- prisma migrate deploy
+```
 
-From the project root:
+These commands prepare the Prisma client and create the required database tables and extensions defined by the migrations.
+
+### 5. Start the application
+
+From the project root, run:
 
 ```bash
 npm run dev
 ```
 
-This starts both the Express backend and Next.js frontend.
+This single command starts all three services:
 
-Application URLs:
+1. **PostgreSQL:** Starts the database with pgvector using Docker Compose.
+2. **Express backend:** Starts the API server on port `5000`.
+3. **Next.js frontend:** Starts the frontend on port `3000`.
+
+You do not need to start PostgreSQL, the backend, and frontend separately.
+
+### 6. Access the application
+
+Once all services have started:
 
 - Frontend: http://localhost:3000
 - Backend: http://localhost:5000
 - API health check: http://localhost:5000/api/health
+
+Register an account, log in, upload a PDF, and start asking questions about its contents.
 
 ## API Overview
 
@@ -299,7 +315,7 @@ The backend exposes the following API groups:
 | ------ | ----------------------------- | ----------------------------- |
 | GET    | `/api/health`                 | Check API availability        |
 | POST   | `/api/auth/...`               | Authentication operations     |
-| POST   | `/api/documents/upload`       | Upload a PDF                  |
+| POST   | `/api/documents`              | Upload a PDF                  |
 | GET    | `/api/documents`              | List user documents           |
 | GET    | `/api/documents/:id`          | Retrieve document details     |
 | GET    | `/api/documents/:id/download` | Download a document           |
@@ -323,11 +339,11 @@ The application includes the following security measures:
 - Upload size is limited to 10 MB.
 - Environment files are excluded from Git.
 
-Uploaded PDFs are stored locally on the backend server. Document content and embeddings are stored in PostgreSQL. Retrieved document context is sent to Groq to generate answers.
+Uploaded PDFs are stored locally on the backend server. Document metadata, extracted text chunks, and embeddings are stored in PostgreSQL. Retrieved document context is sent to Groq to generate answers.
 
 ## Design Decisions and Trade-offs
 
-### Local embeddings
+### Local Embeddings
 
 **Decision:** Generate embeddings locally using Transformers.js.
 
@@ -343,7 +359,7 @@ Uploaded PDFs are stored locally on the backend server. Document content and emb
 
 **Trade-off:** Vector search performance may require further tuning as the document collection grows.
 
-### Chunk-based retrieval
+### Chunk-based Retrieval
 
 **Decision:** Split extracted PDF text into overlapping chunks.
 
@@ -351,7 +367,7 @@ Uploaded PDFs are stored locally on the backend server. Document content and emb
 
 **Trade-off:** Character-based token estimation is approximate and may not always align with actual model tokenization.
 
-### Groq for answer generation
+### Groq for Answer Generation
 
 **Decision:** Use Groq with `openai/gpt-oss-20b`.
 
@@ -359,7 +375,7 @@ Uploaded PDFs are stored locally on the backend server. Document content and emb
 
 **Trade-off:** Answer generation depends on API availability, network connectivity, rate limits, and the provider's data-handling policies.
 
-### Local file storage
+### Local File Storage
 
 **Decision:** Store uploaded PDFs on the backend filesystem.
 
@@ -399,7 +415,7 @@ AI coding tools were used as development assistants during implementation.
 
 The application architecture, backend services, frontend components, database schema, and RAG pipeline were implemented as part of this project.
 
-See the AI usage documentation included in the repository for the prompts used, development workflow, and an example of an AI-generated mistake that was identified and corrected.
+See [AI_USAGE.md](AI_USAGE.md) for the prompts used, development workflow, and an example of an AI-generated mistake that was identified and corrected.
 
 ## License
 
