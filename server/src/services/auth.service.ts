@@ -52,6 +52,14 @@ export const loginUser = async (data: LoginInput) => {
     },
   });
 
+  console.log("LOGIN DEBUG:", {
+    emailReceived: data.email,
+    userFound: !!user,
+    storedEmail: user?.email,
+    passwordHashExists: !!user?.passwordHash,
+    passwordHashLength: user?.passwordHash?.length,
+  });
+
   if (!user) {
     throw new Error("INVALID_CREDENTIALS");
   }
@@ -60,6 +68,8 @@ export const loginUser = async (data: LoginInput) => {
     data.password,
     user.passwordHash,
   );
+
+  console.log("PASSWORD MATCH:", isPasswordValid);
 
   if (!isPasswordValid) {
     throw new Error("INVALID_CREDENTIALS");
